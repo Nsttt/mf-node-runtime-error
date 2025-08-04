@@ -4,27 +4,22 @@ export default {
   target: "async-node",
   mode: "development",
   output: {
-    filename: "main.js",
+    filename: "main.cjs",
     chunkFilename: "[id]-[contenthash].js",
     path: new URL("./dist", import.meta.url).pathname,
     publicPath: "auto",
-    module: true,
-  },
-  experiments: {
-    outputModule: true,
+    libraryTarget: "commonjs2",
+    module: false,
   },
   devServer: {
     hot: true,
     port: 3002,
-    devMiddleware: {
-      writeToDisk: true, // Force writing files to disk
-    },
   },
   plugins: [
     new ModuleFederationPlugin({
       name: "remote",
       filename: "remoteEntry.js",
-      library: { type: "commonjs-module" },
+      library: { type: "commonjs2" },
       exposes: {
         "./dataService": "./src/dataService.js",
         "./utils": "./src/utils.js",

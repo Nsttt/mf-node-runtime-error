@@ -6,6 +6,7 @@ import {
   registerRemote,
   createInstance,
 } from "@module-federation/enhanced/runtime";
+import runtimePlugin from "@module-federation/node/runtimePlugin";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -19,41 +20,27 @@ app.use(express.json());
 // Serve static files from dist directory for Module Federation
 app.use(express.static(join(__dirname, "..")));
 
-// Register the remote before creating instance
-// registerRemote([
-//   {
-//     name: "remote",
-//     entry: "http://localhost:3002/remoteEntry.js",
-//   },
-// ]);
-
 const mf = createInstance({
   name: "host",
   remotes: [
     {
       name: "remote",
       entry: "http://localhost:3002/remoteEntry.js",
+      type: "script",
     },
   ],
-});
-
-// Local route
-app.get("/", (req, res) => {
-  res.json({
-    message: "Host App Running",
-    service: "host",
-    port: PORT,
-  });
+  // plugins: [runtimePlugin()],
 });
 
 // Route that uses remote service
 app.get("/remote-data", async (req, res) => {
   try {
     // Dynamic import from remote app
-    // const { getRemoteData } = await import("remote/dataService");
-    const dataService = await mf.loadRemote("remote/dataService").default;
-    console.log(JSON.stringify(dataService));
-    const data = await dataService.getRemoteData();
+    const dataService = mf
+      .loadRemote("remote/utils")
+      .then((module) => module.default);
+
+    const data = await dataService();
 
     res.json({
       message: "Data from remote service",
@@ -66,6 +53,15 @@ app.get("/remote-data", async (req, res) => {
       details: error.message,
     });
   }
+});
+
+// Local route
+app.get("/", (req, res) => {
+  res.json({
+    message: "Host App Running",
+    service: "host",
+    port: PORT,
+  });
 });
 
 app.listen(PORT, () => {

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "rspack build && node dist/main.js",
+    "dev": "rspack build && node dist/main.cjs",
     "build": "rspack build",
     "start": "node dist/main.js"
   },

@@ -1,5 +1,5 @@
 // Remote data service that can be consumed by other apps
-export async function getRemoteData() {
+export default async function getRemoteData() {
   // Simulate async data fetching
   await new Promise(resolve => setTimeout(resolve, 100));
   

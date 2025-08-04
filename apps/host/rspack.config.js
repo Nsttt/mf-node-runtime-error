@@ -6,9 +6,9 @@ export default {
   entry: "./src/index.js",
   output: {
     filename: "main.js",
-    chunkFilename: '[id]-[contenthash].js',
+    chunkFilename: "[id]-[contenthash].js",
     path: new URL("./dist", import.meta.url).pathname,
-    publicPath: "http://localhost:3001/",
+    publicPath: "auto",
     module: true,
   },
   experiments: {
@@ -23,8 +23,8 @@ export default {
       shared: {
         express: { singleton: true },
       },
-      runtimePlugins: ['@module-federation/node/runtimePlugin'],
-      library: { type: 'module' },
+      runtimePlugins: ["@module-federation/node/runtimePlugin"],
+      library: { type: "commonjs-module" },
     }),
   ],
   externals: {

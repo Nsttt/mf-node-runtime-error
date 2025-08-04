@@ -3,21 +3,28 @@ import { ModuleFederationPlugin } from "@module-federation/enhanced/rspack";
 export default {
   target: "async-node",
   mode: "development",
-  entry: "./src/index.js",
   output: {
     filename: "main.js",
-    chunkFilename: '[id]-[contenthash].js',
+    chunkFilename: "[id]-[contenthash].js",
     path: new URL("./dist", import.meta.url).pathname,
-    publicPath: "http://localhost:3002/",
+    publicPath: "auto",
     module: true,
   },
   experiments: {
     outputModule: true,
   },
+  devServer: {
+    hot: true,
+    port: 3002,
+    devMiddleware: {
+      writeToDisk: true, // Force writing files to disk
+    },
+  },
   plugins: [
     new ModuleFederationPlugin({
       name: "remote",
       filename: "remoteEntry.js",
+      library: { type: "commonjs-module" },
       exposes: {
         "./dataService": "./src/dataService.js",
         "./utils": "./src/utils.js",
@@ -25,8 +32,7 @@ export default {
       shared: {
         express: { singleton: true },
       },
-      runtimePlugins: ['@module-federation/node/runtimePlugin'],
-      library: { type: 'module' },
+      runtimePlugins: ["@module-federation/node/runtimePlugin"],
     }),
   ],
   externals: {
